@@ -1,0 +1,42 @@
+SELECT
+    LOWER(TRIM(account_address)) AS account_address,
+    EPOCH_MS(CAST(requested_start_ms AS BIGINT)) AS requested_start_ts_utc,
+    EPOCH_MS(CAST(requested_end_ms AS BIGINT)) AS requested_end_ts_utc,
+    CAST(EPOCH_MS(CAST(requested_start_ms AS BIGINT)) AS DATE) AS requested_start_date,
+    CAST(EPOCH_MS(CAST(requested_end_ms AS BIGINT)) AS DATE) AS requested_end_date,
+    collected_at_utc,
+    -- Fills coverage
+    fills_api_status,
+    CAST(fills_pages AS INTEGER) AS fills_pages,
+    CAST(fills_raw_rows AS BIGINT) AS fills_raw_rows,
+    CAST(fills_unique_rows AS BIGINT) AS fills_unique_rows,
+    CAST(fills_dup_rows AS BIGINT) AS fills_dup_rows,
+    CASE WHEN fills_eff_start_ms IS NOT NULL THEN EPOCH_MS(CAST(fills_eff_start_ms AS BIGINT)) END AS fills_eff_start_ts_utc,
+    CASE WHEN fills_eff_end_ms IS NOT NULL THEN EPOCH_MS(CAST(fills_eff_end_ms AS BIGINT)) END AS fills_eff_end_ts_utc,
+    CAST(fills_eff_span_days AS DOUBLE) AS fills_eff_span_days,
+    COALESCE(CAST(fills_no_progress_stop AS BOOLEAN), FALSE) AS fills_no_progress_stop,
+    COALESCE(CAST(is_fill_truncated AS BOOLEAN), FALSE) AS is_fill_truncated,
+    -- Funding coverage
+    funding_api_status,
+    CAST(funding_pages AS INTEGER) AS funding_pages,
+    CAST(funding_raw_rows AS BIGINT) AS funding_raw_rows,
+    CAST(funding_unique_rows AS BIGINT) AS funding_unique_rows,
+    CAST(funding_dup_rows AS BIGINT) AS funding_dup_rows,
+    CASE WHEN funding_eff_start_ms IS NOT NULL THEN EPOCH_MS(CAST(funding_eff_start_ms AS BIGINT)) END AS funding_eff_start_ts_utc,
+    CASE WHEN funding_eff_end_ms IS NOT NULL THEN EPOCH_MS(CAST(funding_eff_end_ms AS BIGINT)) END AS funding_eff_end_ts_utc,
+    CAST(funding_eff_span_days AS DOUBLE) AS funding_eff_span_days,
+    COALESCE(CAST(funding_no_progress_stop AS BOOLEAN), FALSE) AS funding_no_progress_stop,
+    COALESCE(CAST(funding_hit_cap AS BOOLEAN), FALSE) AS funding_hit_cap,
+    -- Transfers / Ledger coverage
+    ledger_api_status,
+    CAST(ledger_pages AS INTEGER) AS ledger_pages,
+    CAST(ledger_raw_rows AS BIGINT) AS ledger_raw_rows,
+    CAST(ledger_unique_rows AS BIGINT) AS ledger_unique_rows,
+    CAST(ledger_dup_rows AS BIGINT) AS ledger_dup_rows,
+    CASE WHEN ledger_eff_start_ms IS NOT NULL THEN EPOCH_MS(CAST(ledger_eff_start_ms AS BIGINT)) END AS ledger_eff_start_ts_utc,
+    CASE WHEN ledger_eff_end_ms IS NOT NULL THEN EPOCH_MS(CAST(ledger_eff_end_ms AS BIGINT)) END AS ledger_eff_end_ts_utc,
+    CAST(ledger_eff_span_days AS DOUBLE) AS ledger_eff_span_days,
+    COALESCE(CAST(ledger_no_progress_stop AS BOOLEAN), FALSE) AS ledger_no_progress_stop,
+    COALESCE(CAST(ledger_hit_cap AS BOOLEAN), FALSE) AS ledger_hit_cap
+FROM {{ source('raw_hyperliquid', 'raw_account_coverage') }}
+QUALIFY ROW_NUMBER() OVER (PARTITION BY LOWER(TRIM(account_address)) ORDER BY collected_at_utc DESC) = 1

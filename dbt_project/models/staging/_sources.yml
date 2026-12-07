@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: raw_hyperliquid
+    schema: raw
+    description: "Hyperliquid 官方公开 API 原始采集落盘至 DuckDB ODS 层（由 Parquet 幂等加载）"
+    tables:
+      - name: raw_accounts
+        description: "分层抽样账户清单与快照属性（固定 SEED=42）"
+      - name: raw_symbols
+        description: "Hyperliquid 永续合约元数据与快照（metaAndAssetCtxs）"
+      - name: raw_spot_tokens
+        description: "Hyperliquid 现货代币与交易对映射（spotMetaAndAssetCtxs）"
+      - name: raw_trades
+        description: "账户逐笔成交原始记录（userFillsByTime，含永续与现货）"
+      - name: raw_funding
+        description: "账户小时级资金费结算记录（userFunding）"
+      - name: raw_transfers
+        description: "账户非资金费账本流水（userNonFundingLedgerUpdates：充提/划转/强平/借贷等）"
+      - name: raw_account_coverage
+        description: "按账户与接口拆分的采集完整性、分页状态、重复数与 10k 截断标记"
+      - name: raw_daily_prices
+        description: "Hyperliquid 官方日线历史价格（candleSnapshot 1d，用于非 USDC 手续费历史时点估值）"

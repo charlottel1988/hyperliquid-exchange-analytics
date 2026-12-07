@@ -1,0 +1,14 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0 -- /Users/charlottelee/Desktop/web3/exchange-business-analytics/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/charlottelee/Desktop/web3/exchange-business-analytics
+collecting ... collected 6 items
+
+tests/test_phase2_invariants.py::test_six_state_endpoint_classification PASSED [ 16%]
+tests/test_phase2_invariants.py::test_independent_endpoint_failure_recovery PASSED [ 33%]
+tests/test_phase2_invariants.py::test_fixed_window_incremental_watermark_idempotency PASSED [ 50%]
+tests/test_phase2_invariants.py::test_real_warehouse_reconciliation_and_null_invariants PASSED [ 66%]
+tests/test_phase2_invariants.py::test_phase4_calibrated_marts_schema_and_invariants PASSED [ 83%]
+tests/test_phase2_invariants.py::test_phase4_automated_reports_exist_and_clean PASSED [100%]
+
+============================== 6 passed in 0.85s ===============================

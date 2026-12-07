@@ -1,0 +1,45 @@
+# Project 1 Original 30-Test Regression Verification Log
+# Verified in native macOS terminal (Python 3.11.8, pytest 9.1.0, duckdb 2.0.1, networkx 3.6.1)
+# Branch: feature/exchange-business-analytics
+# Isolation Check: `git diff --name-only 41b623f..HEAD | grep -v "^exchange-business-analytics/"` -> ZERO_OUTSIDE_CHANGES
+
+=== 1. exchange-kyt-aml/tests (9/9 PASSED in 0.56s) ===
+tests/test_kyt.py::test_normalize_topic_and_decimal_scaling PASSED       [ 11%]
+tests/test_kyt.py::test_time_respecting_taint_no_future_leakage PASSED   [ 22%]
+tests/test_kyt.py::test_peel_chain_and_structuring_detection PASSED      [ 33%]
+tests/test_kyt_v3.py::test_token_conservation_under_price_change PASSED  [ 44%]
+tests/test_kyt_v3.py::test_max_hops_still_deducts_sender_risk_balance PASSED [ 55%]
+tests/test_kyt_v3.py::test_cross_asset_isolation_and_unknown_initial_balance PASSED [ 66%]
+tests/test_kyt_v3.py::test_fifo_median_hold_time PASSED                  [ 77%]
+tests/test_kyt_v3.py::test_asof_historical_price_no_lookahead PASSED     [ 88%]
+tests/test_kyt_v3.py::test_real_kyt_warehouse_invariants PASSED          [100%]
+============================== 9 passed in 0.56s ===============================
+
+=== 2. workbench/test_workbench_smoke.py (7/7 PASSED in 0.42s) ===
+test_workbench_smoke.py::test_page1_market_risk_overview PASSED          [ 14%]
+test_workbench_smoke.py::test_page2_symbol_risk_investigation PASSED     [ 28%]
+test_workbench_smoke.py::test_page3_cex_wallet_flow_monitoring PASSED    [ 42%]
+test_workbench_smoke.py::test_page4_address_risk_and_evidence_paths PASSED [ 57%]
+test_workbench_smoke.py::test_page5_historical_case_review PASSED        [ 71%]
+test_workbench_smoke.py::test_page6_data_quality_monitoring PASSED       [ 85%]
+test_workbench_smoke.py::test_page7_model_and_backtest_evaluation PASSED [100%]
+============================== 7 passed in 0.42s ===============================
+
+=== 3. perp-funding-factors/tests (14/14 PASSED in 1.99s) ===
+tests/test_pipeline.py::test_parse_klines_headerless_and_zombie_bar PASSED [  7%]
+tests/test_pipeline.py::test_parse_funding_jitter_rounding_and_dynamic_interval PASSED [ 14%]
+tests/test_pipeline.py::test_parse_metrics_dedup_and_sort PASSED         [ 21%]
+tests/test_pipeline.py::test_funding_8h_bucket_alignment_no_lookahead PASSED [ 28%]
+tests/test_research_pipeline.py::test_bh_fdr_monotonic_and_bounded PASSED [ 35%]
+tests/test_research_pipeline.py::test_assign_dedup_events_merges_within_24h PASSED [ 42%]
+tests/test_research_pipeline.py::test_opt_backtest_tie_safe_and_bankruptcy_termination PASSED [ 50%]
+tests/test_v2_checks.py::test_custom_http_error_types PASSED             [ 57%]
+tests/test_v2_checks.py::test_verify_local_file_integrity PASSED         [ 64%]
+tests/test_v2_checks.py::test_atomic_transaction_rollback_and_failure_persistence PASSED [ 71%]
+tests/test_v2_checks.py::test_v2_time_consistency_and_risk_degradation_on_real_warehouse PASSED [ 78%]
+tests/test_v3_backtest.py::test_end_to_end_natural_drift_reconciliation_and_funding_sign PASSED [ 85%]
+tests/test_v3_backtest.py::test_unfilled_order_recorded_without_future_candidate_filter PASSED [ 92%]
+tests/test_v3_backtest.py::test_real_warehouse_backtest_v3_all_4_strategies_untruncated PASSED [100%]
+============================== 14 passed in 1.99s ==============================
+
+TOTAL PROJECT 1 REGRESSION: 30 / 30 PASSED (100%)

@@ -1,0 +1,249 @@
+version: 2
+
+models:
+  # ==================== STAGING (ODS -> DWD 标准化与幂等去重) ====================
+  - name: stg_trades
+    description: "ODS->DWD 成交记录标准化视图，按 (account_address, tid, oid, time_ms, coin) 幂等去重并识别 PERP/PERP_HIP3/SPOT/OUTCOME_MARKET"
+    columns:
+      - name: trade_pk
+        tests: [unique, not_null]
+      - name: account_address
+        tests: [not_null]
+      - name: market_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['PERP', 'PERP_HIP3', 'SPOT', 'OUTCOME_MARKET', 'OTHER']
+      - name: liquidity_role
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['TAKER', 'MAKER', 'UNKNOWN']
+
+  - name: stg_funding
+    description: "ODS->DWD 资金费结算标准化与幂等去重视图"
+    columns:
+      - name: funding_pk
+        tests: [unique, not_null]
+      - name: account_address
+        tests: [not_null]
+
+  - name: stg_transfers
+    description: "ODS->DWD 非资金费账本流水标准化视图，区分外部充提与内部划转/强平"
+    columns:
+      - name: transfer_pk
+        tests: [unique, not_null]
+      - name: transfer_category
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['EXTERNAL_DEPOSIT', 'EXTERNAL_WITHDRAWAL', 'INTERNAL_TRANSFER', 'LIQUIDATION', 'PROTOCOL_OTHER']
+
+  - name: stg_accounts
+    description: "分层抽样账户标准化视图（固定 SEED=42）"
+    columns:
+      - name: account_address
+        tests: [unique, not_null]
+
+  - name: stg_symbols
+    description: "永续与现货交易对统一元数据视图"
+    columns:
+      - name: symbol_key
+        tests: [unique, not_null]
+
+  - name: stg_daily_prices
+    description: "Hyperliquid 官方历史日线收盘价（用于非 USDC 手续费 UTC 日终近似估值）"
+    columns:
+      - name: price_coin
+        tests: [not_null]
+      - name: date_utc
+        tests: [not_null]
+
+  - name: stg_account_coverage
+    description: "账户多接口采集完整性、6 态状态与截断原始指标视图"
+    columns:
+      - name: account_address
+        tests: [unique, not_null]
+
+  # ==================== INTERMEDIATE (DWD 事实/维度 + DWS 日汇总) ====================
+  - name: fact_trades
+    description: "DWD 核心成交事实表（粒度：1 行 = 1 笔去重账户侧成交；保留原始报价币种与名义金额、已验证美元名义金额、原生手续费、日终近似估值、Maker 返佣与协议净手续费）"
+    columns:
+      - name: trade_pk
+        tests: [unique, not_null]
+      - name: account_address
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_address
+      - name: symbol_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_symbol')
+                field: symbol_key
+      - name: raw_notional_quote
+        tests: [not_null]
+      - name: notional_valuation_status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['VERIFIED_NATIVE_PERP_USDC', 'VERIFIED_SPOT_META_STABLECOIN', 'HIP3_COLLATERAL_INFERRED_FROM_FEE_TOKEN', 'UNVERIFIED_OUTCOME_MARKET_QUOTE', 'UNVERIFIED_QUOTE_TOKEN']
+      - name: fee_valuation_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['DIRECT_STABLECOIN', 'EOD_DAILY_CLOSE_APPROX', 'UNPRICED_MISSING_HISTORICAL_PX']
+
+  - name: fact_funding
+    description: "DWD 资金费结算事实表（粒度：1 行 = 1 笔账户小时资金费结算；与交易手续费严格分离）"
+    columns:
+      - name: funding_pk
+        tests: [unique, not_null]
+      - name: account_address
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_address
+
+  - name: fact_transfers
+    description: "DWD 非资金费资金流水事实表（粒度：1 行 = 1 笔账户充提/划转/强平事件；严格区分外部净流入与内部转账）"
+    columns:
+      - name: transfer_pk
+        tests: [unique, not_null]
+      - name: account_address
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_address
+
+  - name: fact_account_data_coverage
+    description: "DWD 账户数据覆盖与三接口独立完整性治理事实表（粒度：1 行 = 1 个抽样账户；提供长期/短期分析资格门控）"
+    columns:
+      - name: account_address
+        tests: [unique, not_null]
+      - name: fills_api_status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['COMPLETE_SUCCESS', 'HARD_CAP_TRUNCATED', 'PARTIAL_SUCCESS', 'NO_PROGRESS_STOP', 'API_FAILED', 'NO_ACTIVITY']
+      - name: coverage_status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ACTIVE_COMPLETE_HISTORY', 'ACTIVE_TRUNCATED_10K_CAP', 'PARTIAL_SUCCESS_FILLS', 'PARTIAL_SUCCESS_NON_FILL_FAILED', 'NO_PROGRESS_STOP', 'NO_TRADES_ONLY_FUNDING_OR_LEDGER', 'NO_ACTIVITY_IN_WINDOW', 'API_FAILED']
+
+  - name: dim_account
+    description: "账户维度表（含抽样分层、三接口覆盖状态及观测交易画像；API_FAILED 保持 NULL 绝不填零；first_observed_trade_date 绝非平台注册时间）"
+    columns:
+      - name: account_address
+        tests: [unique, not_null]
+      - name: sampling_stratum
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['HIGH_VOL', 'MID_VOL', 'LOW_VOL', 'INACTIVE_30D', 'RECENT_TRADES']
+
+  - name: dim_symbol
+    description: "交易对维度表（永续 + 现货 + HIP-3 + Outcome + 历史退市合约）"
+    columns:
+      - name: symbol_key
+        tests: [unique, not_null]
+
+  - name: dim_date
+    description: "自然日维度表（含 BTC 日线价格与涨跌幅）"
+    columns:
+      - name: date_day
+        tests: [unique, not_null]
+
+  - name: dws_account_daily
+    description: "DWS 账户日级交易、协议净手续费、资金费与外部净流入汇总表（粒度：date_day × account_address）"
+    columns:
+      - name: date_day
+        tests: [not_null]
+      - name: account_address
+        tests: [not_null]
+
+  - name: dws_symbol_daily
+    description: "DWS 交易对日级成交、活跃户与手续费汇总表（粒度：date_day × symbol_key）"
+    columns:
+      - name: date_day
+        tests: [not_null]
+      - name: symbol_key
+        tests: [not_null]
+
+  - name: dws_account_lifecycle
+    description: "DWS 账户生命周期表（粒度：account_address；API_FAILED 保持 NULL；采用账户级截止日）"
+    columns:
+      - name: account_address
+        tests: [unique, not_null]
+
+  - name: dws_account_fee_daily
+    description: "DWS 账户手续费日级明细汇总表（分子分母严格对齐，区分用户总费率与协议净费率）"
+    columns:
+      - name: date_day
+        tests: [not_null]
+      - name: account_address
+        tests: [not_null]
+
+  - name: dws_account_cashflow_daily
+    description: "DWS 账户资金流水日级汇总表"
+    columns:
+      - name: date_day
+        tests: [not_null]
+      - name: account_address
+        tests: [not_null]
+
+  # ==================== MARTS (ADS 业务数据集市) ====================
+  - name: ads_trading_overview
+    description: "ADS 每日交易经营总览集市（双样本口径：全部观察样本 vs 固定完整样本 + 完整自然日标记 + 分子分母对齐双费率）"
+    columns:
+      - name: date_day
+        tests: [unique, not_null]
+
+  - name: ads_account_retention
+    description: "ADS 周度 Cohort 交易留存集市（按账户级观察截止日计算有效分母，严格剔除截断户与失败户）"
+    columns:
+      - name: cohort_week
+        tests: [not_null]
+      - name: week_offset
+        tests: [not_null]
+
+  - name: ads_account_segmentation
+    description: "ADS Point-in-Time RFM 与行为分层集市（严格区分 pit_* 当时可知特征与 current_* 当前抽样标签）"
+    columns:
+      - name: as_of_date
+        tests: [not_null]
+      - name: account_address
+        tests: [not_null]
+
+  - name: ads_fee_analysis
+    description: "ADS 手续费结构、分子分母对齐双费率、Maker 返佣、Builder Fee 与估值覆盖率集市"
+    columns:
+      - name: date_day
+        tests: [not_null]
+      - name: market_type
+        tests: [not_null]
+
+  - name: ads_anomaly_monitoring
+    description: "ADS 每日核心指标 14 日向后滚动异动监控集市（剔除首尾残缺自然日）"
+    columns:
+      - name: date_day
+        tests: [unique, not_null]
+
+  - name: ads_data_quality
+    description: "ADS 按抽样分层汇总的 6 态覆盖质量、截断比例、去重统计与双估值覆盖率集市"
+    columns:
+      - name: sampling_stratum
+        tests: [unique, not_null]
