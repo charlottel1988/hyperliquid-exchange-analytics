@@ -15,11 +15,12 @@ This project simulates the analytical workflow of a **Web3 Exchange Data Analyst
 - **Modern Data Warehouse (`dbt Core` + `DuckDB` → `PostgreSQL 16`)**: Built **25 dbt models (18 tables + 7 views)** across `ODS/Staging → DWD/DWS → ADS Marts`, covering **923,572 trades**, **111,903 funding events**, and **32,173 transfers**, passing **80/80 dbt tests** and 2-run idempotent PostgreSQL 16 parity checks (`ads_trading_overview`: 43 cols, `ads_fee_analysis`: 24 cols).
 - **Explicit 6-State Account Coverage (`N = 200` stratified addresses)**: `93` complete active with trades, `57` hard-truncated at the 10k API cap, `32` zero-fill accounts (`20` no activity + `11` funding/ledger-only + `1` non-fill partial), `17` fills API failed, and `1` fills partial success (`93 + 57 + 32 + 17 + 1 = 200`). API-failed accounts remain `NULL` (never zero-filled).
 - **Volume Attribution (LMDI)**: Decomposed a **+127.26% MoM** (`+$150.71M`) volume increase in the fixed complete cohort (`93` accounts) into **trades per active account (+49.4%)**, **active accounts (+38.1%)**, and **average trade size (+12.6%)** with `$0.00` residual error (using exact logarithmic-mean limit when $V_0 = V_1$).
-- **Retention & Cohort Analysis**: Measured **D1 56.52%** (Wilson 95% CI `[46.33%, 66.19%]`), **D7 rolling 85.56%**, and **W4 67.07%** using calendar-day calibrated denominators. *Important*: cohort entry is **first observed trade within the 180-day window**, NOT true wallet registration or lifetime first trade.
+- **Retention & Cohort Analysis**: Measured **D1 56.52%** (Wilson 95% CI `[46.33%, 66.19%]`), **D7 rolling repeat 85.56%**, and **Days 24–30 interval repeat rate 67.07%** (not to be confused with weekly Cohort W4) using calendar-day calibrated denominators. *Important*: cohort entry is **first observed trade within the 180-day window**, NOT true wallet registration or lifetime first trade.
 - **Point-in-Time RFM Segmentation**: Built 30-day rolling RFM tiers evaluated strictly up to each month-end cutoff (`N = 125` complete-history eligible accounts on `2026-11-30`), where **4 `VIP_WHALE` accounts (3.2%)** generated **66.72% of volume** and **64.63% of protocol net fees**.
 - **Fee Monetization (All Priced vs. Rate-Aligned Sample)**:
-  - **All priced trades (`fee_usd IS NOT NULL`)**: User total fee **`$1,122,573.84`**, Protocol net fee **`$897,516.61`**, Builder fee **`$225,057.23`**, Maker rebates **`$5,249.40`** (on `$3,677.29M` priced notional).
-  - **Effective-fee-rate aligned sample (both notional & fee priced)**: User total fee **`$1,122,007.41`**, Protocol net fee **`$896,989.42`** on `$3,674.14M` aligned notional (**`2.4414 bps`** blended protocol net fee rate).
+  - **All priced fees (`fee_usd IS NOT NULL`)**: User total fee **`$1,122,573.84`**, Protocol net fee **`$897,516.61`**, Builder fee **`$225,057.23`**, Maker rebates **`$5,249.40`**. Separately, all priced trade notional (`notional_usd IS NOT NULL`) totals **`$3,677.29M`** — note that these two totals do **not** share the exact same trade subset and must not be divided directly.
+  - **Effective-fee-rate aligned sample (strictly trades where BOTH notional & fee are priced)**: User total fee **`$1,122,007.41`**, Protocol net fee **`$896,989.42`** on `$3,674.14M` aligned notional (**`2.4414 bps`** blended protocol net fee rate).
+  - **Builder Fee & Valuation Assumptions**: Builder fees are valued in USD under the native `fee_token` convention (1:1 USD for stablecoins such as USDC, EOD daily close proxy for non-stablecoin tokens; unpriced tokens remain `NULL`).
 - **Anomaly Attribution & Automated BI**: Built a 14-day rolling Z-Score / MAD anomaly monitor flagging `11` coverage-sensitive days separately from `3` representative fixed-cohort spikes (where Top 1 single-account share reached `69.6%–93.7%`), plus a 16-query **SQL Casebook**, automated **Daily / Weekly / Monthly** reports, and **5 Metabase dashboards** (20 verified PostgreSQL queries).
 
 ---
@@ -32,7 +33,7 @@ This project simulates the analytical workflow of a **Web3 Exchange Data Analyst
 | **六态覆盖统计** | `93` 完整有成交 · `57` 硬截断 · `32` 无成交 · `17` 失败 · `1` 部分成功 | 合计 `200` 户（32 无成交含 20 零活动 + 11 仅资金费/账本 + 1 非成交部分失败）；失败户严禁填 0 |
 | **数仓模型** | `dbt Core` **25 个模型（18 张表 + 7 个视图）** | `Staging (7 views) → Intermediate (12 tables) → Marts (6 tables)`；`dbt test` **80/80 PASS** |
 | **手续费双口径** | 全量已估值净费 `$897,516.61`；费率对齐样本净费 `$896,989.42` | 费率计算严格要求分子分母同集对齐（`$3,674.14M`）；区分第三方 Builder Fee (`$225,057.23`) |
-| **估值限制** | 明确披露 4 项近似边界 | HIP-3 市场存在报价币种推断；稳定币按 1:1 USD 估值；非稳定币费用采用日终 EOD 收盘价近似估值；无法估值费用保留 `NULL` |
+| **估值限制** | 明确披露 4 项近似边界 | HIP-3 市场存在报价币种推断；稳定币按 1:1 USD 估值；Builder Fee 按原生 `fee_token` 币种口径折算（稳定币 1:1、非稳定币按日终 EOD 收盘价近似估值）；无法估值费用保留 `NULL` |
 
 ---
 
@@ -41,7 +42,7 @@ This project simulates the analytical workflow of a **Web3 Exchange Data Analyst
 1. **交易经营与 LMDI 精确归因**（[TRADING_PERFORMANCE_REPORT.md](reports/TRADING_PERFORMANCE_REPORT.md)）
    - 固定完整样本（93 户）10→11 月成交额环比 **`+127.26%`**（`+$150.71M`）；三因子拆解来自人均成交笔数（`+$74.44M`, `49.4%`）、活跃账户数（`+$57.35M`, `38.1%`）与平均单笔规模（`+$18.92M`, `12.6%`）。
 2. **账户留存与活跃度**（[RETENTION_ANALYSIS_REPORT.md](reports/RETENTION_ANALYSIS_REPORT.md)）
-   - 以窗口内**首次观察成交日**（非真实注册日或历史首笔交易）为 Cohort 起点、校准观察窗口分母后，实测 **D1 留存 `56.52%`**（Wilson 95% CI `[46.33%, 66.19%]`）、**D7 滚动复交易 `85.56%`**、**第 4 周留存 `67.07%`**。
+   - 以窗口内**首次观察成交日**（非真实注册日或历史首笔交易）为 Cohort 起点、校准观察窗口分母后，实测 **D1 留存 `56.52%`**（Wilson 95% CI `[46.33%, 66.19%]`）、**D7 滚动复交易 `85.56%`**、**第 24–30 天区间复交易率 `67.07%`**（注意与周度 Cohort W4 区分）。
 3. **截断时点 PIT RFM 账户分层**（[ACCOUNT_SEGMENTATION_REPORT.md](reports/ACCOUNT_SEGMENTATION_REPORT.md)）
    - 在 `2026-11-30` 完整历史合格池（`N=125`，仅使用截至当日的 30 天历史特征）中，仅 **4 户 `VIP_WHALE`（3.2%）** 贡献了 **`66.72%`** 成交额与 **`64.63%`** 协议净费。
 4. **手续费变现与 HIP-3 分成敏感性**（[FEE_ANALYTICS_REPORT.md](reports/FEE_ANALYTICS_REPORT.md)）
@@ -75,6 +76,8 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.lock.txt
 
 # 2. 从 Hyperliquid 公开 API 采集 200 抽样账户原始数据（支持断点续传）
+# 注意：由于 Hyperliquid 公开接口对单户历史返回存在 10,000 条硬截断且实时滚动更新，
+# 从空环境重新采集无法保证复现与 2026-12-03 冻结归档完全一致的逐条数据集。
 .venv/bin/python src/ingest/collect_hyperliquid.py
 
 # 3. 导入 DuckDB ODS 层并构建 25 个 dbt 模型（18 tables + 7 views）+ 80 项数据测试

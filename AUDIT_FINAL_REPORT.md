@@ -64,10 +64,11 @@
 ## 7. 剩余限制与未解决事项
 - `57` 个高频账户触及 Hyperliquid API `10,000` 条硬截断上限，长窗口趋势与留存分析必须限定在 `93` 个固定完整历史样本内进行。
 - `17` 个账户因上游 API 失败保留 `NULL`，未做插补。
-- 非稳定币计价手续费使用日终 EOD 收盘价近似折算 USD，未精确到成交秒级汇率。
+- 非稳定币计价手续费与 Builder Fee 按原生 `fee_token` 币种口径折算（稳定币假定 1:1 USD，非稳定币采用日终 EOD 收盘价近似估值），未精确到成交秒级汇率。
+- 由于 Hyperliquid 历史 API 存在单户 10,000 条滚动硬截断，从空环境重新运行采集脚本无法保证复现与 `2026-12-03` 冻结快照逐条完全一致的数据集。
 
 ---
 
 ## 8. 允许写入简历的真实成果表述
-- **中文**：基于 Hyperliquid 公开 API 采集 200 个分层真实账户 180 天 106.8 万条交易/资金费/账本记录，搭建 DuckDB + dbt Core 分层数仓（25 个模型：18 表 + 7 视图，80/80 测试通过）并实现 PostgreSQL 16 幂等同步与 5 套 Metabase 看板；完成固定完整样本交易额 LMDI 三因子归因（+127.3% MoM）、窗口校准留存（D1 56.5%、W4 67.1%）、截断时点 RFM 分层及手续费率分子分母对齐分析（协议净费率 2.44 bps）。
-- **English**: Built an end-to-end DuckDB + dbt Core warehouse (25 models: 18 tables + 7 views, 80/80 tests passing) synced idempotently to PostgreSQL 16 & Metabase BI on 1.07M real Hyperliquid on-chain records (200 stratified accounts, 180 days); delivered LMDI volume attribution (+127.3% MoM in fixed cohort), calendar-calibrated retention, point-in-time RFM segmentation, and numerator/denominator-aligned protocol net fee analytics (2.44 bps).
+- **中文**：基于 Hyperliquid 公开 API 采集 200 个分层真实账户 180 天 106.8 万条交易/资金费/账本记录，搭建 DuckDB + dbt Core 分层数仓（25 个模型：18 表 + 7 视图，80/80 测试通过）并实现 PostgreSQL 16 幂等同步与 5 套 Metabase 看板；完成固定完整样本交易额 LMDI 三因子归因（+127.3% MoM）、窗口校准留存（D1 56.5%、第 24–30 天区间复交易率 67.1%）、截断时点 RFM 分层及手续费率分子分母对齐分析（协议净费率 2.44 bps）。
+- **English**: Built an end-to-end DuckDB + dbt Core warehouse (25 models: 18 tables + 7 views, 80/80 tests passing) synced idempotently to PostgreSQL 16 & Metabase BI on 1.07M real Hyperliquid on-chain records (200 stratified accounts, 180 days); delivered LMDI volume attribution (+127.3% MoM in fixed cohort), calendar-calibrated retention (D1 56.5%, Days 24–30 interval repeat rate 67.1%), point-in-time RFM segmentation, and numerator/denominator-aligned protocol net fee analytics (2.44 bps).
