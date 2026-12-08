@@ -29,8 +29,9 @@ def lmdi_3factor(
     if min(v0, v1, a0, a1, tpa0, tpa1, ats0, ats1) <= 0:
         return (np.nan, np.nan, np.nan)
     if abs(v1 - v0) < 1e-9:
-        return (0.0, 0.0, 0.0)
-    L = (v1 - v0) / (math.log(v1) - math.log(v0))
+        L = 0.5 * (v0 + v1)
+    else:
+        L = (v1 - v0) / (math.log(v1) - math.log(v0))
     return (
         L * math.log(a1 / a0),
         L * math.log(tpa1 / tpa0),

@@ -1,0 +1,394 @@
+{
+  "audit_seed": 42,
+  "collection_metadata": {
+    "mode": "full_200_archive_export_v2",
+    "completed_at_utc": "2026-12-03 14:58:09 UTC",
+    "total_api_requests": 221,
+    "retry_count": 16,
+    "failed_requests_count": 2,
+    "api_endpoint": "https://api.hyperliquid.xyz/info",
+    "request_types": [
+      "userFillsByTime",
+      "userFunding",
+      "userNonFundingLedgerUpdates",
+      "candleSnapshot",
+      "metaAndAssetCtxs",
+      "spotMetaAndAssetCtxs"
+    ]
+  },
+  "raw_archive_summary": {
+    "total_files": 211,
+    "total_bytes": 78588512,
+    "sha256_manifest_first_20": [
+      {
+        "rel_path": "accounts/0x010461c14e146ac35fe42271bdc1134ee31c703a.json.gz",
+        "bytes": 36031,
+        "sha256": "d117adf4defa1613ec5ba5f62f1177f3603262c2ae04ead46dd45bd3e7aeea35"
+      },
+      {
+        "rel_path": "accounts/0x02bd3c049503636bd690755d4ec67b027787950a.json.gz",
+        "bytes": 1149,
+        "sha256": "65a7dd282435c582dba2b88af5adadb436e72591a1d81c187f6891e4b39068f6"
+      },
+      {
+        "rel_path": "accounts/0x0320cb94976fb3754ebf1687b3daeb7ba10ede8d.json.gz",
+        "bytes": 21689,
+        "sha256": "b69acc25b602a9d603faacf03439869990db902a52896b1406cda7a834e89c50"
+      },
+      {
+        "rel_path": "accounts/0x04889bbfa46fcf754ba06b1ca6d3e83265dcd87d.json.gz",
+        "bytes": 343223,
+        "sha256": "f6d4104987e855adf60ce15b47ed173b17c256b32420ad0566fb7beb4ba3b744"
+      },
+      {
+        "rel_path": "accounts/0x0ba9b43a58a7097011cf44976ddc3187667b4286.json.gz",
+        "bytes": 51452,
+        "sha256": "7e70cc9419c25b69d4983e2ddff7f9ef9c6a396a4c6895b72441c85dbc6177c7"
+      },
+      {
+        "rel_path": "accounts/0x0c4a3a7ac74d43732f9b5ea507f01ab72a381b19.json.gz",
+        "bytes": 497837,
+        "sha256": "0f664b39527c465e10792ccb4af57789c1a77022af1ff381f9b439eb0dcd1abc"
+      },
+      {
+        "rel_path": "accounts/0x0daf132c5554fd7d5eb422585426af557d8847e0.json.gz",
+        "bytes": 847636,
+        "sha256": "305392e30261bf4ffd55512be9f43e79e44da4123f43ce0d0cc00c852d6e270f"
+      },
+      {
+        "rel_path": "accounts/0x0dfa83159ae4cde2313405d228d5be486fb3c1cd.json.gz",
+        "bytes": 451395,
+        "sha256": "33251c29d19a8cae810c2321418e608b0f03b1faeeaa81c57b19671641fd9635"
+      },
+      {
+        "rel_path": "accounts/0x0f77780e96b525b31bde3950cb7227f25ec403db.json.gz",
+        "bytes": 508880,
+        "sha256": "88191807d604f85141a14e5f06e210f2134f8dc268d90b8f99b9371124d7802e"
+      },
+      {
+        "rel_path": "accounts/0x0facac3bd128fe6d799898a059d3634b877c7a0a.json.gz",
+        "bytes": 132092,
+        "sha256": "6e62abf175bc7f9673fe94d08c30e95105e0bd7ff89470b8ebdf405d8eaf7138"
+      },
+      {
+        "rel_path": "accounts/0x1148e08cf2be34273a3b23eb4b83d71605991e66.json.gz",
+        "bytes": 146364,
+        "sha256": "3cef759508b6cac8cf76f7b51ef4ca1050a7399af65b2a574f0f501eef1f0914"
+      },
+      {
+        "rel_path": "accounts/0x12014d60057a1aeec8fb0abe51d9d4dedc543641.json.gz",
+        "bytes": 42968,
+        "sha256": "4a985f10db0b365922632e990d06a9d0a00f6972357c37cbbf16d67bda63353b"
+      },
+      {
+        "rel_path": "accounts/0x124c68c589db6e3923298d3b6e5e6f2be0aa7723.json.gz",
+        "bytes": 362,
+        "sha256": "5f829bec99df177667363f3d465a4631db220265fc8c6539adf885d8048416cc"
+      },
+      {
+        "rel_path": "accounts/0x194db29f5bebacf3201abc9dbdda452116a3ff23.json.gz",
+        "bytes": 457677,
+        "sha256": "7465f9425986875798e635762b7cc6798e0d634eba958825e931fae7f390aae0"
+      },
+      {
+        "rel_path": "accounts/0x19ae423cbb2b06701a64896d12bb318e26e3e64f.json.gz",
+        "bytes": 590723,
+        "sha256": "f973c20414b2c19bafe03575e32f8e1d02df048828f5dc74f63b99648c409633"
+      },
+      {
+        "rel_path": "accounts/0x1a8972c01760c49fb6d552b5698a2232191a57b7.json.gz",
+        "bytes": 362,
+        "sha256": "451f4c03d084a69f32d99c75b74946e10cdc66f04e748284ccf34644c3ae3a2e"
+      },
+      {
+        "rel_path": "accounts/0x1a986b2d01020d4b066a7abebf6163a2b7f35004.json.gz",
+        "bytes": 437716,
+        "sha256": "6861ed6cfcf76f8b708927cdbac269e885286d792c4ae91db0ca848ed0d2ac8b"
+      },
+      {
+        "rel_path": "accounts/0x1d1f1067cb95f88dfc581af93b7f15e0870f4579.json.gz",
+        "bytes": 922118,
+        "sha256": "32801ad75451297c12a24088a286496cb3b7b85b5174018a6a3d832a34a3f4e6"
+      },
+      {
+        "rel_path": "accounts/0x1e3001537d0c6799e59245597c541127bac57120.json.gz",
+        "bytes": 850607,
+        "sha256": "0acb60963093ad0a10a3ada3cabd7478a96e2c403ee1fa013bf592261ee45149"
+      },
+      {
+        "rel_path": "accounts/0x1f03403a8e223aa393e9b842158a68f887ad2dfc.json.gz",
+        "bytes": 6846,
+        "sha256": "30b4ab8829fc33b6be903c8d149b426d883d24d2cb3a7757086218ef856d2cea"
+      }
+    ],
+    "metadata_files_sha256": [
+      {
+        "rel_path": "candle_1d_BTC.json",
+        "bytes": 30422,
+        "sha256": "ed0a7dc57331f9981a3cf79582cfb5524cd37377c9dc87176dc67a85bcda603a"
+      },
+      {
+        "rel_path": "candle_1d_ENA.json",
+        "bytes": 30415,
+        "sha256": "d9bb5766d2e6dd4c150f2aa730979d159682d68bc0de4055f9a251527924f5ac"
+      },
+      {
+        "rel_path": "candle_1d_ETH.json",
+        "bytes": 29740,
+        "sha256": "4a45a909b4e061028bcae9230858f9396f5f6328bc097283e1e96cdc1b966075"
+      },
+      {
+        "rel_path": "candle_1d_HYPE.json",
+        "bytes": 30846,
+        "sha256": "0edd5c63eb12cfd70fd5145cbb5cd300d97176bcb2d1ddb73553d3267665a407"
+      },
+      {
+        "rel_path": "candle_1d_PUMP.json",
+        "bytes": 31452,
+        "sha256": "fb148413a75be5af7f36ec910ba16d2291ae728d6e54a9cfbab12230c5a0d425"
+      },
+      {
+        "rel_path": "candle_1d_PURR.json",
+        "bytes": 30323,
+        "sha256": "69b96715dbcc82159d8c5b7555b966c849b647e0af9813f01515daba85f8879f"
+      },
+      {
+        "rel_path": "candle_1d_SOL.json",
+        "bytes": 30274,
+        "sha256": "a2f2b26cf4f703e7b8a361c3f425ecb65091b8b0dd2fd2e1585f54e04a74d51c"
+      },
+      {
+        "rel_path": "candle_1d_ZEC.json",
+        "bytes": 29189,
+        "sha256": "18b66cdbc0279bdb6123ea2abba7abbcb9ac2c28dc729b4a0be934d1818e6c51"
+      },
+      {
+        "rel_path": "leaderboard_raw.json",
+        "bytes": 20113766,
+        "sha256": "ca0ae6894d7135910e947331f5383db116c81f98b605c16a36a2df881fffa979"
+      },
+      {
+        "rel_path": "meta_and_ctxs.json",
+        "bytes": 79836,
+        "sha256": "6b5fb708fcd692af97f156d6342347482c8bae51081593dc0e721261aa980b0b"
+      },
+      {
+        "rel_path": "spot_meta_and_ctxs.json",
+        "bytes": 401422,
+        "sha256": "d1c417bb3bafa89a3147ee55ccbcccdb69ff151f0798e930aa5386bb8f4a9b2d"
+      }
+    ]
+  },
+  "sanitized_api_response_samples": {
+    "userFillsByTime_sample": {
+      "coin": "BTC",
+      "px": "59316.0",
+      "sz": "0.03401",
+      "side": "B",
+      "time": 1782323054704,
+      "startPosition": "0.32494",
+      "dir": "Open Long",
+      "closedPnl": "0.0",
+      "hash": "0x549e90025999a6665618043e77272c0214fd00e7f49cc538f8673b55189d8050",
+      "oid": 478357264295,
+      "crossed": false,
+      "fee": "0.3026",
+      "tid": 1044904093340110,
+      "feeToken": "USDC",
+      "twapId": null
+    },
+    "userFunding_sample": {
+      "time": 1782331200013,
+      "hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "delta": {
+        "type": "funding",
+        "coin": "BTC",
+        "usdc": "-0.318886",
+        "szi": "1.0",
+        "fundingRate": "0.0000053178",
+        "nSamples": null
+      }
+    },
+    "userNonFundingLedgerUpdates_sample": {
+      "time": 1796287618394,
+      "hash": "0x5bc3d0810481b4675d3d044a22bdac010400e8669f84d339ff8c7bd3c3858e51",
+      "delta": {
+        "type": "send",
+        "user": "0x6b9e773128f453f5c2c60935ee2de2cbc5390a24",
+        "destination": "0x5cb1a686684267dfdf6b5acdf48690806e4d5685",
+        "sourceDex": "spot",
+        "destinationDex": "",
+        "token": "USDC",
+        "amount": "1198.78",
+        "usdcValue": "1198.78",
+        "fee": "0.0",
+        "nativeTokenFee": "0.0",
+        "nonce": 6481030,
+        "feeToken": ""
+      }
+    }
+  },
+  "fixed_seed_reconciliation": {
+    "fills": [
+      {
+        "account_masked": "0x5cb1...5685",
+        "tid": "1044904093340110",
+        "time_ms": 1782323054704,
+        "raw_coin": "BTC",
+        "raw_px": 59316.0,
+        "raw_sz": 0.03401,
+        "raw_fee": 0.3026,
+        "matched_in_fact_trades": true,
+        "db_px": 59316.0,
+        "db_sz": 0.03401,
+        "db_fee_native": 0.3026,
+        "exact_match": true
+      },
+      {
+        "account_masked": "0xf258...cf55",
+        "tid": "49470954070791",
+        "time_ms": 1794002263740,
+        "raw_coin": "xyz:CL",
+        "raw_px": 90.092,
+        "raw_sz": 83.227,
+        "raw_fee": 4.348889,
+        "matched_in_fact_trades": true,
+        "db_px": 90.092,
+        "db_sz": 83.227,
+        "db_fee_native": 4.348889,
+        "exact_match": true
+      },
+      {
+        "account_masked": "0xf864...2b22",
+        "tid": "461420494315626",
+        "time_ms": 1788853012664,
+        "raw_coin": "LIT",
+        "raw_px": 4.605,
+        "raw_sz": 29.0,
+        "raw_fee": 0.01923,
+        "matched_in_fact_trades": true,
+        "db_px": 4.605,
+        "db_sz": 29.0,
+        "db_fee_native": 0.01923,
+        "exact_match": true
+      },
+      {
+        "account_masked": "0x9999...15fe",
+        "tid": "525714452976770",
+        "time_ms": 1785295897556,
+        "raw_coin": "xyz:SKHX",
+        "raw_px": 933.57,
+        "raw_sz": 0.721,
+        "raw_fee": 0.015508,
+        "matched_in_fact_trades": true,
+        "db_px": 933.57,
+        "db_sz": 0.721,
+        "db_fee_native": 0.015508,
+        "exact_match": true
+      },
+      {
+        "account_masked": "0xa1ef...52b6",
+        "tid": "1122917695794471",
+        "time_ms": 1788515001138,
+        "raw_coin": "@188",
+        "raw_px": 0.0042692,
+        "raw_sz": 81580.0,
+        "raw_fee": 0.13931253,
+        "matched_in_fact_trades": true,
+        "db_px": 0.0042692,
+        "db_sz": 81580.0,
+        "db_fee_native": 0.13931253,
+        "exact_match": true
+      }
+    ],
+    "funding": [
+      {
+        "account_masked": "0x5cb1...5685",
+        "time_ms": 1782331200013,
+        "coin": "BTC",
+        "raw_usdc": -0.318886,
+        "matched_in_fact_funding": true,
+        "db_usdc": -0.318886,
+        "exact_match": true
+      },
+      {
+        "account_masked": "0xf258...cf55",
+        "time_ms": 1793923200000,
+        "coin": "xyz:AAPL",
+        "raw_usdc": -0.079258,
+        "matched_in_fact_funding": true,
+        "db_usdc": -0.079258,
+        "exact_match": true
+      },
+      {
+        "account_masked": "0xf864...2b22",
+        "time_ms": 1795986000042,
+        "coin": "PUMP",
+        "raw_usdc": -1.5e-05,
+        "matched_in_fact_funding": true,
+        "db_usdc": -1.5e-05,
+        "exact_match": true
+      },
+      {
+        "account_masked": "0x9999...15fe",
+        "time_ms": 1793577600000,
+        "coin": "xyz:GOOGL",
+        "raw_usdc": -14.976062,
+        "matched_in_fact_funding": true,
+        "db_usdc": -14.976062,
+        "exact_match": true
+      },
+      {
+        "account_masked": "0xa1ef...52b6",
+        "time_ms": 1789603200000,
+        "coin": "ETH",
+        "raw_usdc": -15.733119,
+        "matched_in_fact_funding": true,
+        "db_usdc": -15.733119,
+        "exact_match": true
+      }
+    ],
+    "transfers": [
+      {
+        "account_masked": "0x5cb1...5685",
+        "time_ms": 1796287618394,
+        "raw_ledger_type": "send",
+        "matched_in_fact_transfers": true,
+        "db_ledger_type": "send",
+        "exact_match": true
+      },
+      {
+        "account_masked": "0xf258...cf55",
+        "time_ms": 1794015959538,
+        "raw_ledger_type": "send",
+        "matched_in_fact_transfers": true,
+        "db_ledger_type": "send",
+        "exact_match": true
+      },
+      {
+        "account_masked": "0x8524...5c8d",
+        "time_ms": 1781374957965,
+        "raw_ledger_type": "spotTransfer",
+        "matched_in_fact_transfers": true,
+        "db_ledger_type": "spotTransfer",
+        "exact_match": true
+      },
+      {
+        "account_masked": "0xf864...2b22",
+        "time_ms": 1788932429987,
+        "raw_ledger_type": "send",
+        "matched_in_fact_transfers": true,
+        "db_ledger_type": "send",
+        "exact_match": true
+      },
+      {
+        "account_masked": "0x9999...15fe",
+        "time_ms": 1781374821695,
+        "raw_ledger_type": "spotTransfer",
+        "matched_in_fact_transfers": true,
+        "db_ledger_type": "spotTransfer",
+        "exact_match": true
+      }
+    ]
+  }
+}
